@@ -11,7 +11,6 @@ namespace PG.Benchmarks;
 
 [ExcludeFromCodeCoverage]
 [ShortRunJob(RuntimeMoniker.Net481)]
-[ShortRunJob(RuntimeMoniker.Net80)]
 [ShortRunJob(RuntimeMoniker.Net10_0)]
 [MemoryDiagnoser]
 public class EncodeString

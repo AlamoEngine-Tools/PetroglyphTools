@@ -10,21 +10,27 @@ using System.Xml.Serialization;
 
 namespace PG.StarWarsGame.Localisation.Data.Config.v1
 {
-    /// <remarks />
+    /// <summary>
+    /// Serialisation class for the text editor's XML format, as <c>eaw-translation.xsd</c> describes it:
+    /// no namespace, <c>Key</c>, one <c>TranslationData</c> per key.
+    /// Superseded by <c>IXmlTranslationImporter</c> and <c>IXmlTranslationExporter</c>, which read and write
+    /// both formats. Deliberately not marked <c>[Obsolete]</c>: before .NET 10 the
+    /// <c>XmlSerializer</c> leaves out what is marked obsolete, and the classes would not deserialise.
+    /// </summary>
     [ExcludeFromCodeCoverage]
     [GeneratedCode("xsd", "4.8.3928.0")]
     [Serializable]
     [DebuggerStepThrough]
     [DesignerCategory("code")]
-    [XmlType(Namespace = "http://www.example.org/eaw-translation/")]
+    [XmlType(AnonymousType = true)]
     public class TranslationType : object, INotifyPropertyChanged
     {
-        private string m_languageField;
-        private string m_valueField;
+        private string? m_languageField;
+        private string? m_valueField;
 
         /// <remarks />
         [XmlAttribute]
-        public string Language
+        public string? Language
         {
             get => m_languageField;
             set
@@ -36,7 +42,7 @@ namespace PG.StarWarsGame.Localisation.Data.Config.v1
 
         /// <remarks />
         [XmlText]
-        public string Value
+        public string? Value
         {
             get => m_valueField;
             set
@@ -46,12 +52,12 @@ namespace PG.StarWarsGame.Localisation.Data.Config.v1
             }
         }
 
-        public event PropertyChangedEventHandler PropertyChanged;
+        /// <inheritdoc/>
+        public event PropertyChangedEventHandler? PropertyChanged;
 
-        protected void RaisePropertyChanged(string propertyName)
+        private void RaisePropertyChanged(string propertyName)
         {
-            PropertyChangedEventHandler propertyChanged = PropertyChanged;
-            propertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(propertyName));
         }
     }
 }

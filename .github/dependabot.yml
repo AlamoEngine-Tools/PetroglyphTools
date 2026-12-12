@@ -22,6 +22,11 @@ updates:
       interval: "weekly"
     target-branch: "develop"
     open-pull-requests-limit: 1
+    ignore:
+      # From 7.1.0 on it needs a newer Testably.Abstractions than AnakinRaW.CommonUtilities brings,
+      # and the tests fail to load. Remove this once AnakinRaW.CommonUtilities has moved on.
+      - dependency-name: "Testably.Abstractions.Testing"
+        versions: [ ">=7.1.0" ]
     groups:
       all-deps:
         patterns:

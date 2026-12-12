@@ -16,7 +16,7 @@ namespace PG.Benchmarks;
 
 [ExcludeFromCodeCoverage]
 [SimpleJob(RuntimeMoniker.Net481)]
-[SimpleJob(RuntimeMoniker.Net80)]
+[SimpleJob(RuntimeMoniker.Net10_0)]
 [MemoryDiagnoser]
 public class EmpireAtWarMegBuilderBenchmark
 {

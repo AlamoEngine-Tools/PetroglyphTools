@@ -168,4 +168,65 @@ public class CsvTranslationAdapterTest : CommonLocalisationTestBase
         Assert.Equal("MONKEY", lines[2].Split(',')[0]);
         Assert.Equal("ZEBRA", lines[3].Split(',')[0]);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("\n")]
+    public void Import_NoHeader_LeavesDbEmpty(string content)
+    {
+        var db = new TranslationDatabaseFactory().CreateKeyed(new[] { En });
+        CreateImporter().Import(new StringReader(content), db);
+        Assert.Empty(db);
+    }
+
+    [Fact]
+    public void Import_DoesNotDisposeReader()
+    {
+        var reader = new StringReader("key,ENGLISH\nK,v\n");
+        var db = new TranslationDatabaseFactory().CreateKeyed(new[] { En });
+        CreateImporter().Import(reader, db);
+
+        // A disposed StringReader throws.
+        Assert.Equal(-1, reader.Peek());
+    }
+
+    [Fact]
+    public void RoundTrip_KeyedDatabase_MissingTranslationStaysMissing()
+    {
+        var db = new TranslationDatabaseFactory().CreateKeyed(new[] { En, De });
+        db.SetTranslation("ONLY_EN", En, "English only");
+
+        var csv = CreateExporter().Export(db);
+        var db2 = new TranslationDatabaseFactory().CreateKeyed(new[] { En, De });
+        CreateImporter().Import(new StringReader(csv), db2);
+
+        Assert.True(db2.TryGetEntry("ONLY_EN", out var entry));
+        Assert.True(entry!.TryGetTranslation(En, out _));
+        // The empty cell of the export must not come back as an empty German translation.
+        Assert.False(entry.TryGetTranslation(De, out _));
+    }
+
+    [Fact]
+    public void RoundTrip_OrderedDatabase_KeepsRowsWithEmptyValue()
+    {
+        var db = new TranslationDatabaseFactory().CreateOrdered(new[] { En, De });
+        db.SetTranslation("LINE", En, "First");
+        db.SetTranslationAt(0, De, "Erste");
+        db.SetTranslation("SPACER", En, string.Empty);
+        db.SetTranslationAt(1, De, string.Empty);
+        db.SetTranslation("LINE", En, "Third");
+        db.SetTranslationAt(2, De, "Dritte");
+
+        var csv = CreateExporter().Export(db);
+        var db2 = new TranslationDatabaseFactory().CreateOrdered(new[] { En, De });
+        CreateImporter().Import(new StringReader(csv), db2);
+
+        // Ordered databases are positional, so an empty row keeps its place.
+        Assert.Equal(3, db2.Count);
+        Assert.Equal("SPACER", db2[1].Key);
+        Assert.True(db2[1].TryGetTranslation(En, out var spacer));
+        Assert.Equal(string.Empty, spacer);
+        Assert.True(db2[2].TryGetTranslation(De, out var third));
+        Assert.Equal("Dritte", third);
+    }
 }

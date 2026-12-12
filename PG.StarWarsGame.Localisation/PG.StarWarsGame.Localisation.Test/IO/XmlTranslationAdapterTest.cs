@@ -247,4 +247,27 @@ public class XmlTranslationAdapterTest : CommonLocalisationTestBase
 
         Assert.Equal(new[] { "APPLE", "MONKEY", "ZEBRA" }, keys);
     }
+
+    [Fact]
+    public void Export_TextEditorFormat_IsReadByTheSchemaClasses()
+    {
+        var db = new TranslationDatabaseFactory().CreateKeyed(new[] { En, De });
+        db.SetTranslation("TEXT_HOTH", En, "Assault on Hoth");
+        db.SetTranslation("TEXT_HOTH", De, "Angriff auf Hoth");
+
+        var xml = CreateExporter().Export(db, true);
+
+#pragma warning disable CS0618 // The schema classes are obsolete, but have to keep describing the text editor's format.
+        var serializer = new System.Xml.Serialization.XmlSerializer(
+            typeof(Localisation.Data.Config.v1.LocalisationDataType));
+        using var reader = xml.CreateReader();
+        var data = Assert.IsType<Localisation.Data.Config.v1.LocalisationDataType>(serializer.Deserialize(reader));
+#pragma warning restore CS0618
+
+        var localisation = Assert.Single(data.Localisation!);
+        Assert.Equal("TEXT_HOTH", localisation.Key);
+        Assert.Equal(2, localisation.TranslationData!.Length);
+        Assert.Contains(localisation.TranslationData, t => t.Language == "ENGLISH" && t.Value == "Assault on Hoth");
+        Assert.Contains(localisation.TranslationData, t => t.Language == "GERMAN" && t.Value == "Angriff auf Hoth");
+    }
 }

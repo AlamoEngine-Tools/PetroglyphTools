@@ -11,7 +11,8 @@ namespace PG.StarWarsGame.Localisation.IO.Properties
 {
     /// <summary>
     /// Default implementation of <see cref="IPropertiesTranslationExporter"/>.
-    /// Produces <c>KEY=Value</c> lines, one per entry.
+    /// Produces <c>KEY=Value</c> lines, one per entry. A backslash, line break or tab is written escaped
+    /// (<c>\\</c>, <c>\n</c>, <c>\r</c>, <c>\t</c>), and so are <c>=</c>, <c>:</c> and <c>#</c> in a key.
     /// </summary>
     public sealed class PropertiesTranslationExporter : IPropertiesTranslationExporter
     {
@@ -30,15 +31,14 @@ namespace PG.StarWarsGame.Localisation.IO.Properties
             {
                 if (entry.TryGetTranslation(language, out var value) && value is not null)
                 {
-                    sb.Append(EscapeKey(entry.Key));
+                    PropertiesEscaping.AppendEscaped(sb, entry.Key, true);
                     sb.Append('=');
-                    sb.AppendLine(value);
+                    PropertiesEscaping.AppendEscaped(sb, value, false);
+                    // A fixed line ending, so the file is the same on every platform.
+                    sb.Append('\n');
                 }
             }
             return sb.ToString();
         }
-
-        private static string EscapeKey(string key) =>
-            key.Replace("=", "\\=").Replace(":", "\\:").Replace("#", "\\#");
     }
 }

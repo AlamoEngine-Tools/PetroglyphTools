@@ -25,19 +25,30 @@ namespace PG.StarWarsGame.Localisation.IO.Dat
         }
 
         /// <inheritdoc/>
+        /// <exception cref="InvalidOperationException">
+        /// The DAT format rejects an entry of <paramref name="source"/>, e.g. because its key is not valid
+        /// or collides with the key of another entry.
+        /// </exception>
         public IDatModel Export(ITranslationDatabase source, IAlamoLanguageDefinition language)
         {
             if (source is null) throw new ArgumentNullException(nameof(source));
             if (language is null) throw new ArgumentNullException(nameof(language));
 
-            IDatBuilder builder = source is IKeyedTranslationDatabase
+            using IDatBuilder builder = source is IKeyedTranslationDatabase
                 ? new EmpireAtWarMasterTextBuilder(false, _services)
                 : new EmpireAtWarCreditsTextBuilder(_services);
 
             foreach (var entry in source)
             {
-                if (entry.TryGetTranslation(language, out var value) && !string.IsNullOrEmpty(value))
-                    builder.AddEntry(entry.Key, value!);
+                // Only an entry without a translation for the language is left out. An empty value is a value:
+                // credits files use empty rows, and dropping one would shift every row after it.
+                if (!entry.TryGetTranslation(language, out var value) || value is null)
+                    continue;
+
+                var result = builder.AddEntry(entry.Key, value);
+                if (!result.Added)
+                    throw new InvalidOperationException(
+                        $"The entry '{entry.Key}' cannot be written to a DAT file ({result.Status}): {result.Message}");
             }
 
             return builder.BuildModel();

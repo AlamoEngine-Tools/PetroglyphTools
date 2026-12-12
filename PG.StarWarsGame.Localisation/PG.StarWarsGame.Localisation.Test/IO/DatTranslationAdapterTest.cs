@@ -1,6 +1,7 @@
 // Copyright (c) Alamo Engine Tools and contributors. All rights reserved.
 // Licensed under the MIT license. See LICENSE file in the project root for details.
 
+using System;
 using System.Collections.Generic;
 using Microsoft.Extensions.DependencyInjection;
 using PG.StarWarsGame.Files.DAT.Services.Builder;
@@ -92,5 +93,57 @@ public class DatTranslationAdapterTest : CommonLocalisationTestBase
         var db = new TranslationDatabaseFactory().CreateKeyed(new[] { En });
         CreateImporter().Import(model, En, db);
         Assert.Empty(db);
+    }
+
+    [Fact]
+    public void RoundTrip_OrderedDatabase_KeepsRowsWithEmptyValue()
+    {
+        var db = new TranslationDatabaseFactory().CreateOrdered(new[] { En });
+        db.SetTranslation("LINE", En, "First");
+        db.SetTranslation("SPACER", En, string.Empty);
+        db.SetTranslation("LINE", En, "Third");
+
+        // Credits are positional: a dropped empty row would shift every row after it.
+        var exported = CreateExporter().Export(db, En);
+        var db2 = new TranslationDatabaseFactory().CreateOrdered(new[] { En });
+        CreateImporter().Import(exported, En, db2);
+
+        Assert.Equal(3, db2.Count);
+        Assert.Equal("SPACER", db2[1].Key);
+        Assert.True(db2[1].TryGetTranslation(En, out var spacer));
+        Assert.Equal(string.Empty, spacer);
+        Assert.True(db2[2].TryGetTranslation(En, out var third));
+        Assert.Equal("Third", third);
+    }
+
+    [Fact]
+    public void Export_SkipsEntriesWithoutTranslationForLanguage()
+    {
+        var de = new GermanAlamoLanguageDefinition();
+        var db = new TranslationDatabaseFactory().CreateKeyed(new IAlamoLanguageDefinition[] { En, de });
+        db.SetTranslation("BOTH", En, "Both");
+        db.SetTranslation("BOTH", de, "Beide");
+        db.SetTranslation("ONLY_EN", En, "English only");
+
+        var exported = CreateExporter().Export(db, de);
+
+        var entry = Assert.Single(exported);
+        Assert.Equal("BOTH", entry.Key);
+        Assert.Equal("Beide", entry.Value);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Export_KeyTheDatFormatRejects_Throws(bool keyed)
+    {
+        var factory = new TranslationDatabaseFactory();
+        ITranslationDatabase db = keyed ? factory.CreateKeyed(new[] { En }) : factory.CreateOrdered(new[] { En });
+        db.SetTranslation("VALID", En, "ok");
+        db.SetTranslation(" INVALID", En, "a key must not start with a space");
+
+        // The entry used to be left out without a word.
+        var e = Assert.Throws<InvalidOperationException>(() => CreateExporter().Export(db, En));
+        Assert.Contains(" INVALID", e.Message);
     }
 }

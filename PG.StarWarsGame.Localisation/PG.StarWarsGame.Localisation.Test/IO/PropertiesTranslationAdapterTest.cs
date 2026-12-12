@@ -181,4 +181,44 @@ public class PropertiesTranslationAdapterTest : CommonLocalisationTestBase
         Assert.StartsWith("MONKEY=", dataLines[1]);
         Assert.StartsWith("ZEBRA=", dataLines[2]);
     }
+
+    [Theory]
+    [InlineData("A=B", "value")]
+    [InlineData("A:B#C", "value")]
+    [InlineData("#NOT_A_COMMENT", "value")]
+    [InlineData(" LEADING_SPACE", "value")]
+    [InlineData("BACK\\SLASH", "C:\\Games\\new")]
+    [InlineData("KEY", "Line one\nCost=500")]
+    [InlineData("KEY", "Windows\r\nline\tbreak")]
+    [InlineData("KEY", "literal \\n stays literal")]
+    [InlineData("KEY", "  padded  ")]
+    [InlineData("KEY", "")]
+    public void RoundTrip_KeysAndValuesThatNeedEscaping_ArePreserved(string key, string value)
+    {
+        var db = new TranslationDatabaseFactory().CreateOrdered(new[] { En });
+        db.SetTranslation(key, En, value);
+        db.SetTranslation("AFTER", En, "next entry");
+
+        var props = CreateExporter().Export(db, En);
+        var db2 = new TranslationDatabaseFactory().CreateOrdered(new[] { En });
+        CreateImporter().Import(new StringReader(props), En, db2);
+
+        Assert.Equal(2, db2.Count);
+        Assert.Equal(key, db2[0].Key);
+        Assert.True(db2[0].TryGetTranslation(En, out var actual));
+        Assert.Equal(value, actual);
+        Assert.Equal("AFTER", db2[1].Key);
+    }
+
+    [Fact]
+    public void Export_WritesOneLinePerEntry_WithLineFeedOnly()
+    {
+        var db = new TranslationDatabaseFactory().CreateOrdered(new[] { En });
+        db.SetTranslation("A", En, "first\r\nsecond");
+        db.SetTranslation("B", En, "third");
+
+        var props = CreateExporter().Export(db, En);
+
+        Assert.Equal("A=first\\r\\nsecond\nB=third\n", props);
+    }
 }

@@ -98,4 +98,31 @@ public class LocalisationServiceContributionTest
         var svc = sp.GetRequiredService<ILanguageService>();
         Assert.Equal(11, svc.AllLanguages.Count);
     }
+
+    [Fact]
+    public void SupportLocalisation_CalledTwice_RegistersEachLanguageOnce()
+    {
+        var sc = new ServiceCollection();
+        sc.SupportLocalisation();
+        sc.SupportLocalisation();
+        using var sp = sc.BuildServiceProvider();
+
+        // A second call used to register every language again, and the language service then failed
+        // on the duplicate identifiers.
+        var svc = sp.GetRequiredService<ILanguageService>();
+        Assert.Equal(11, svc.AllLanguages.Count);
+        Assert.Single(sp.GetServices<IXmlTranslationImporter>());
+    }
+
+    [Fact]
+    public void SupportLocalisation_KeepsServiceRegisteredBefore()
+    {
+        var factory = new TranslationDatabaseFactory();
+        var sc = new ServiceCollection();
+        sc.AddSingleton<ITranslationDatabaseFactory>(factory);
+        sc.SupportLocalisation();
+        using var sp = sc.BuildServiceProvider();
+
+        Assert.Same(factory, sp.GetRequiredService<ITranslationDatabaseFactory>());
+    }
 }

@@ -39,9 +39,10 @@ namespace PG.StarWarsGame.Localisation.IO.Csv
                 MissingFieldFound = null,
             };
 
-            using var csv = new CsvReader(source, config);
+            // The reader belongs to the caller, so it is left open.
+            using var csv = new CsvReader(source, config, true);
 
-            csv.Read();
+            if (!csv.Read()) return;
             csv.ReadHeader();
             var headers = csv.HeaderRecord;
             if (headers is null || headers.Length < 2) return;
@@ -72,6 +73,11 @@ namespace PG.StarWarsGame.Localisation.IO.Csv
                     if (!dbLanguages.Any(l => l.Equals(lang))) continue;
                     var val = csv.GetField(i);
                     if (val is null) continue;
+
+                    // The exporter writes an empty cell for a language without a translation. In a keyed
+                    // database such a cell is read back as "no translation". An ordered database is
+                    // positional: an empty cell there is an (empty) line that has to keep its row.
+                    if (val.Length == 0 && ordered is null) continue;
 
                     if (ordered is null)
                     {

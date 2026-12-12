@@ -10,13 +10,17 @@ using System.Xml.Serialization;
 
 namespace PG.StarWarsGame.Localisation.Data.Config.v1
 {
-    /// <remarks/>
+    /// <summary>
+    /// Serialisation class for the text editor's XML format, as <c>eaw-translation.xsd</c> describes it:
+    /// no namespace, <c>Key</c>, one <c>TranslationData</c> per key.
+    /// </summary>
+    [Obsolete("Describes the text editor's XML format only. Use IXmlTranslationImporter and IXmlTranslationExporter, which read and write both formats.")]
     [ExcludeFromCodeCoverage]
     [GeneratedCode("xsd", "4.8.3928.0")]
     [Serializable]
     [DebuggerStepThrough]
     [DesignerCategory("code")]
-    [XmlType(Namespace = "urn:alamoenginetools:localisation:v1")]
+    [XmlType(AnonymousType = true)]
     public class LocalisationType : object, INotifyPropertyChanged
     {
         private TranslationType[]? m_translationDataField;

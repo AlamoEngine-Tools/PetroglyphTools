@@ -14,8 +14,10 @@ namespace PG.StarWarsGame.Localisation.Data.Config.v1;
 /// <summary>
 /// Serialisation class for the text editor's XML format, as <c>eaw-translation.xsd</c> describes it:
 /// no namespace, <c>Key</c>, one <c>TranslationData</c> per key.
+/// Superseded by <c>IXmlTranslationImporter</c> and <c>IXmlTranslationExporter</c>, which read and write
+/// both formats. Deliberately not marked <c>[Obsolete]</c>: before .NET 10 the
+/// <c>XmlSerializer</c> leaves out what is marked obsolete, and the classes would not deserialise.
 /// </summary>
-[Obsolete("Describes the text editor's XML format only. Use IXmlTranslationImporter and IXmlTranslationExporter, which read and write both formats.")]
 [ExcludeFromCodeCoverage]
 [GeneratedCode("xsd", "4.8.3928.0")]
 [Serializable]

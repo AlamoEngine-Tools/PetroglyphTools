@@ -257,12 +257,11 @@ public class XmlTranslationAdapterTest : CommonLocalisationTestBase
 
         var xml = CreateExporter().Export(db, true);
 
-#pragma warning disable CS0618 // The schema classes are obsolete, but have to keep describing the text editor's format.
         var serializer = new System.Xml.Serialization.XmlSerializer(
             typeof(Localisation.Data.Config.v1.LocalisationDataType));
-        using var reader = xml.CreateReader();
+        // Read from text, as a file would be.
+        using var reader = new System.IO.StringReader(xml.ToString());
         var data = Assert.IsType<Localisation.Data.Config.v1.LocalisationDataType>(serializer.Deserialize(reader));
-#pragma warning restore CS0618
 
         var localisation = Assert.Single(data.Localisation!);
         Assert.Equal("TEXT_HOTH", localisation.Key);

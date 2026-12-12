@@ -35,7 +35,7 @@ Benchmarks are run by executing the `PG.Benchmarks` project directly (`dotnet ru
 ## Target frameworks
 
 - Production libraries: `netstandard2.0;netstandard2.1;net10.0` (some are `netstandard2.0;netstandard2.1` only — e.g. `PG.StarWarsGame.Files`).
-- Test projects: `net8.0;net10.0`, plus `net481` on Windows.
+- Test projects: `net10.0`, plus `net481` on Windows.
 - `Directory.Build.props` enforces `Nullable=enable`, `ImplicitUsings=disable`, `LangVersion=latest`, and `EnableNETAnalyzers=true`. Most production projects additionally set `TreatWarningsAsErrors=true` and `GenerateDocumentationFile=true` — XML doc comments on public API are mandatory; missing-doc warnings will fail the build.
 - Modern language features on `netstandard2.0` are enabled via the `Nullable`, `IsExternalInit`, and `Required` polyfill packages — do not remove these references when editing csproj files.
 

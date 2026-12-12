@@ -10,7 +10,7 @@ namespace PG.Benchmarks;
 
 [ExcludeFromCodeCoverage]
 [SimpleJob(RuntimeMoniker.Net481)]
-[SimpleJob(RuntimeMoniker.Net80)]
+[SimpleJob(RuntimeMoniker.Net10_0)]
 public class ContainsInvalidCharsBenchmark
 {
     private static readonly Random Random = new();

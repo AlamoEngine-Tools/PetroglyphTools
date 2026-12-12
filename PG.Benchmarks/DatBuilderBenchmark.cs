@@ -7,6 +7,7 @@ using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Jobs;
 using Microsoft.Extensions.DependencyInjection;
 using PG.Commons;
+using PG.Commons.Hashing;
 using PG.StarWarsGame.Files.DAT;
 using PG.StarWarsGame.Files.DAT.Services.Builder;
 using Testably.Abstractions.Testing;
@@ -14,7 +15,7 @@ using Testably.Abstractions.Testing;
 namespace PG.Benchmarks;
 
 [ExcludeFromCodeCoverage]
-[SimpleJob(RuntimeMoniker.Net80)]
+[SimpleJob(RuntimeMoniker.Net10_0)]
 [SimpleJob(RuntimeMoniker.Net48)]
 [MemoryDiagnoser]
 public class DatBuilderBenchmark
@@ -43,7 +44,9 @@ public class DatBuilderBenchmark
 
         var sc = new ServiceCollection();
         sc.AddSingleton<IFileSystem>(new MockFileSystem());
+        sc.AddSingleton<IHashAlgorithmProvider>(new Crc32HashingProvider());
         sc.AddSingleton<IHashingService>(sp => new HashingService(sp));
+        sc.AddSingleton<ICrc32HashingService>(sp => new Crc32HashingService(sp));
         sc.SupportDAT();
         PetroglyphCommons.ContributeServices(sc);
 

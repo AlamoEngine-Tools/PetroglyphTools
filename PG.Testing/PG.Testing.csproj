@@ -8,8 +8,12 @@
 	</PropertyGroup>	
 	<ItemGroup>
 		<PackageReference Include="AnakinRaW.CommonUtilities.Testing" Version="13.1.2" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
-		<PackageReference Include="System.Collections.Immutable" Version="10.0.12" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.1" />
+		<PackageReference Include="System.Collections.Immutable" Version="11.0.1" />
+		<!-- Held at 7.0.2: from 7.1.0 on, the file system interface has members (IFileSystem.RandomAccess) that
+		     Testably.Abstractions 10.2.0 does not implement. AnakinRaW.CommonUtilities 13.1.2 brings that
+		     version, and no later release of it exists yet; tests using the real file system then fail with a
+		     TypeLoadException. Raise this together with AnakinRaW.CommonUtilities. -->
 		<PackageReference Include="Testably.Abstractions.Testing" Version="7.0.2" />
 	</ItemGroup>
 	<ItemGroup>

@@ -24,6 +24,11 @@
 		<Nullable>enable</Nullable>
 		<EnableNETAnalyzers>true</EnableNETAnalyzers>
 	</PropertyGroup>
+	<PropertyGroup Condition="'$(TargetFramework)' == 'net8.0'">
+		<!-- Only the test projects target net8.0. The 11.x Microsoft packages no longer list it as supported and
+		     warn on every build; the tests running on net8.0 are the check that they still work there. -->
+		<SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+	</PropertyGroup>
 	<ItemGroup Condition="'$(IsPackable)' == 'true'">
 		<None Include="$(LicenseFile)" Pack="true" PackagePath=""/>
 		<None Include="$(MSBuildThisFileDirectory)aet.png" Pack="true" PackagePath=""/>
@@ -35,7 +40,7 @@
 			<Version>3.10.94</Version>
 		</PackageReference>
 		<PackageReference Include="SauceControl.InheritDoc" Version="2.0.2" PrivateAssets="all"/>
-		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.401">
+		<PackageReference Include="Microsoft.SourceLink.GitHub" Version="11.0.101">
 			<IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>

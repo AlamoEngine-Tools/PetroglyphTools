@@ -1,5 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
 	<PropertyGroup>
+		<!-- Not published: the embedded resources are the official EaW and FoC game text, which must not be
+		     redistributed in a NuGet package. The project stays usable from within this repository. -->
+		<IsPackable>false</IsPackable>
 		<TargetFrameworks>netstandard2.0;netstandard2.1;net10.0</TargetFrameworks>
 		<Title>PG.StarWarsGame.Localisation.Baseline</Title>
 		<Description>Provides baseline translation databases pre-loaded with official EaW and FoC game localisations.</Description>
